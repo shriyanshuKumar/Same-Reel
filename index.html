@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Same Reel — Serverless P2P synced movie watch parties with built-in video calling, vocal-band audio ducking, P2P file sharing, shared subtitles, and laser pointer.">
+<meta property="og:title" content="Same Reel — Watch Together P2P">
+<meta property="og:description" content="Sync local movies peer-to-peer with zero servers. Includes PiP video call, smart voice ducking, P2P folder sharing, shared subtitles, and reactions.">
+<meta property="og:type" content="website">
+<title>Same Reel — Watch Together</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312141a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23d9a441'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%234a3d24' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<style>
+  :root {
+    --bg: #12141a;
+    --surface: #1b1e27;
+    --surface-raised: #232733;
+    --line: #2f3340;
+    --text: #ede9e2;
+    --text-dim: #9a9ca8;
+    --gold: #d9a441;
+    --gold-soft: #4a3d24;
+    --green: #5fa777;
+    --red: #c1544b;
+    --radius: 12px;
+    --primary-glow: rgba(217, 164, 65, 0.22);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Work Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 28px 18px 60px;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 { font-family: 'Fraunces', serif; font-weight: 600; margin: 0; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 4px var(--gold-soft);
+  }
+  .brand span {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    letter-spacing: 0.2px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 38px 34px;
+    position: relative;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  }
+  @media (max-width: 520px) { .card { padding: 28px 20px; } }
+
+  .perf {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    height: 5px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .perf.top { top: 14px; }
+  .perf.bottom { bottom: 14px; }
+  .perf i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); display: block; }
+
+  .headline { font-size: 30px; line-height: 1.25; max-width: 440px; margin: 14px 0 12px; }
+  .sub { color: var(--text-dim); font-size: 14.5px; line-height: 1.6; margin-bottom: 26px; }
+  .choice-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  button {
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    padding: 11px 18px;
+    cursor: pointer;
+    background: var(--surface-raised);
+    color: var(--text);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold-soft); background: #2b3040; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button.primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1a1508;
+    box-shadow: 0 4px 12px var(--primary-glow);
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 6px 16px var(--primary-glow); }
+  button.ghost { background: transparent; border-color: transparent; }
+  button.ghost:hover:not(:disabled) { background: var(--surface-raised); border-color: var(--line); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.small { padding: 8px 13px; font-size: 13px; }
+  button.icon-only { padding: 8px; min-width: 34px; min-height: 34px; }
+
+  .step-label { display: flex; align-items: center; gap: 10px; color: var(--text-dim); font-size: 13px; margin-bottom: 10px; }
+  .step-label .n {
+    width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text); flex-shrink: 0;
+  }
+
+  textarea, input[type=text], select {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--text); font-family: 'Work Sans', sans-serif; font-size: 13px;
+    padding: 11px 14px; resize: none; transition: border-color 0.2s;
+  }
+  textarea:focus, input[type=text]:focus, select:focus { outline: none; border-color: var(--gold); }
+  textarea { height: 78px; }
+
+  .row-actions { display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+  .hint { color: var(--text-dim); font-size: 12.5px; margin: 0; line-height: 1.5; }
+  .divider { height: 1px; background: var(--line); margin: 24px 0; }
+  .back-link {
+    background: none; border: none; color: var(--text-dim); font-size: 13px;
+    padding: 0; margin-bottom: 18px; cursor: pointer; justify-content: flex-start;
+  }
+  .back-link:hover { color: var(--text); background: transparent; border-color: transparent; }
+
+  .switch-container {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--line); margin-bottom: 8px;
+  }
+  .switch-label { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  .switch-desc { font-size: 11px; color: var(--text-dim); }
+  .switch { position: relative; display: inline-block; width: 42px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--line); transition: 0.25s; border-radius: 22px; }
+  .slider:before {
+    position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px;
+    background-color: var(--text); transition: 0.25s; border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--green); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  .vad-meter-wrap { margin-top: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  .vad-meter-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-dim); margin-bottom: 6px; }
+  .vad-bar-track { width: 100%; height: 6px; background: var(--surface-raised); border-radius: 99px; overflow: hidden; position: relative; margin-bottom: 8px; }
+  .vad-bar-fill { height: 100%; width: 0%; background: var(--green); border-radius: 99px; transition: width 0.08s linear, background-color 0.15s; }
+  .vad-threshold-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--gold); left: 22%; }
+  input[type=range] { width: 100%; accent-color: var(--gold); cursor: pointer; margin: 0; }
+
+  .stage { width: 100%; max-width: 1240px; gap: 22px; display: none; }
+  @media (max-width: 920px) { .stage { flex-direction: column; } }
+
+  .player-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .side-col { width: 350px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+  @media (max-width: 920px) { .side-col { width: 100%; } }
+
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500;
+    color: var(--text-dim); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px;
+  }
+  .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); }
+  .status-pill.connected .dot { background: var(--green); box-shadow: 0 0 8px rgba(95, 167, 119, 0.65); }
+  .status-pill.connected { color: var(--green); border-color: #2c4436; }
+
+  .video-frame {
+    background: #000; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+    aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+    position: relative; box-shadow: 0 12px 42px rgba(0, 0, 0, 0.55); user-select: none;
+  }
+  .video-frame:fullscreen { border-radius: 0; border: none; width: 100vw; height: 100vh; }
+  .video-frame.shift-laser { cursor: crosshair; }
+
+  video.main-player { width: 100%; height: 100%; background: #000; display: block; object-fit: contain; cursor: pointer; }
+  .video-frame .placeholder { color: var(--text-dim); font-size: 15px; text-align: center; padding: 24px; position: absolute; z-index: 2; pointer-events: none; }
+
+  #laserOverlay, #emojiOverlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+  .laser-dot {
+    position: absolute; width: 13px; height: 13px; border-radius: 50%; transform: translate(-50%, -50%);
+    background: #ff4d4d; box-shadow: 0 0 16px #ff4d4d; opacity: 1; animation: fadeLaser 1.1s ease-out forwards;
+  }
+  .laser-dot.them { background: #5fa777; box-shadow: 0 0 16px #5fa777; }
+  @keyframes fadeLaser { to { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } }
+
+  .emoji-float {
+    position: absolute; bottom: 60px; font-size: 38px;
+    animation: floatUp 2.4s ease-out forwards; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.75); opacity: 1; }
+    100% { transform: translateY(-280px) scale(1.45); opacity: 0; }
+  }
+
+  .vlc-osd {
+    position: absolute; top: 18px; right: 18px; background: rgba(14, 16, 22, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); color: #fff;
+    padding: 8px 16px; border-radius: 8px; font-size: 15px; font-weight: 600;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 12;
+  }
+  .vlc-osd.show { opacity: 1; }
+
+  .player-controls {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
+    padding: 24px 14px 10px; display: flex; flex-direction: column; gap: 8px;
+    z-index: 10; opacity: 1; transition: opacity 0.25s ease;
+  }
+  .video-frame.controls-hidden .player-controls { opacity: 0; pointer-events: none; }
+  .video-frame.controls-hidden { cursor: none; }
+
+  .seek-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+  .seek-bar { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.22); border-radius: 99px; position: relative; cursor: pointer; transition: height 0.12s; }
+  .seek-bar:hover { height: 9px; }
+  .seek-fill { height: 100%; width: 0%; background: var(--gold); border-radius: 99px; pointer-events: none; }
+  .controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; }
+  .ctrl-btn { background: transparent; border: none; color: #fff; padding: 6px; border-radius: 6px; font-size: 18px; min-width: 32px; min-height: 32px; }
+  .ctrl-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: transparent; }
+  .time-display { font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.88); padding: 0 4px; white-space: nowrap; }
+  .vol-slider { width: 72px; height: 4px; accent-color: var(--gold); }
+  .speed-select { width: auto; padding: 4px 6px; font-size: 12px; background: rgba(20, 22, 30, 0.8); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; border-radius: 6px; }
+
+  .mismatch-warning {
+    display: none; font-size: 12.5px; color: #f3a69f; background: #2b1816;
+    border: 1px solid #592d27; border-radius: 8px; padding: 10px 14px; align-items: center; gap: 8px;
+  }
+  .mismatch-warning.show { display: flex; }
+
+  .toolbar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .file-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .file-name-pill { font-size: 12.5px; color: var(--text-dim); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .panel h3 { font-size: 14.5px; margin-bottom: 14px; font-weight: 500; color: var(--text-dim); font-family: 'Work Sans', sans-serif; display: flex; align-items: center; gap: 8px; }
+
+  .pip-container {
+    position: fixed; bottom: 24px; right: 24px; width: 330px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58); z-index: 1000; display: flex; flex-direction: column;
+    transition: width 0.25s ease, opacity 0.25s ease;
+  }
+  .pip-container.pip-large { width: 460px; max-width: calc(100vw - 24px); }
+  .pip-container.minimized .pip-grid, .pip-container.minimized .call-actions { display: none; }
+  .pip-container.minimized { width: 220px; }
+  .pip-container.hidden-pip { opacity: 0; pointer-events: none; }
+
+  .pip-header {
+    background: var(--surface-raised); padding: 9px 12px; display: flex; justify-content: space-between;
+    align-items: center; cursor: grab; user-select: none; border-bottom: 1px solid var(--line);
+  }
+  .pip-header:active { cursor: grabbing; }
+  .pip-header span { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .pip-controls { display: flex; gap: 3px; }
+  .pip-controls button { padding: 5px; background: transparent; border: none; color: var(--text-dim); border-radius: 5px; font-size: 14px; }
+  .pip-controls button:hover { background: var(--line); color: var(--text); }
+  .pip-controls button.active-toggle { color: var(--gold); }
+
+  .pip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #000; aspect-ratio: 16 / 9; }
+  .pip-grid.ratio-square { aspect-ratio: 1 / 1; }
+  .pip-grid.ratio-classic { aspect-ratio: 4 / 3; }
+
+  .pip-video-wrap { position: relative; background: #101217; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .pip-video-wrap video { width: 100%; height: 100%; object-fit: cover; }
+  .pip-video-wrap .name-tag { position: absolute; bottom: 6px; left: 6px; background: rgba(0, 0, 0, 0.68); padding: 2px 7px; border-radius: 4px; font-size: 11px; z-index: 2; }
+  .pip-video-wrap .placeholder-cam { position: absolute; color: var(--text-dim); font-size: 24px; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 1; }
+  .pip-video-wrap .placeholder-cam small { font-size: 10px; }
+  .speaking-border { box-shadow: inset 0 0 0 3px var(--green); }
+
+  .call-actions { display: flex; justify-content: center; gap: 10px; padding: 10px; background: var(--surface); border-top: 1px solid var(--line); }
+  .call-actions button { border-radius: 50%; width: 38px; height: 38px; padding: 0; font-size: 16px; }
+  .call-actions button.off { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .reaction-bar { display: flex; gap: 6px; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .reaction-bar button { padding: 5px 8px; border-radius: 8px; font-size: 16px; background: var(--bg); border: 1px solid transparent; flex: 1; }
+  .reaction-bar button:hover { transform: scale(1.12); border-color: var(--line); }
+
+  .chat-log { height: 175px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding-right: 4px; }
+  .chat-msg { font-size: 13px; line-height: 1.45; padding: 7px 11px; background: var(--bg); border-radius: 8px; border-bottom-left-radius: 2px; align-self: flex-start; max-width: 92%; word-break: break-word; }
+  .chat-msg.me { background: var(--surface-raised); border-bottom-left-radius: 8px; border-bottom-right-radius: 2px; align-self: flex-end; }
+  .chat-msg .who { font-size: 11px; color: var(--gold); font-weight: 600; margin-bottom: 2px; display: block; }
+  .chat-msg.me .who { color: var(--green); }
+  .chat-msg.system { background: transparent; border: 1px dashed var(--line); color: var(--text-dim); font-size: 12px; font-style: italic; align-self: center; text-align: center; max-width: 100%; border-radius: 8px; padding: 5px 10px; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; }
+
+  .phase2-panel { border-color: var(--gold-soft); background: rgba(217, 164, 65, 0.03); }
+  .phase2-panel h3 { color: var(--gold); margin-bottom: 8px; }
+  .folder-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 240px; overflow-y: auto; padding-right: 4px; }
+  .folder-empty { font-size: 12px; color: var(--text-dim); text-align: center; padding: 14px 10px; border: 1px dashed var(--line); border-radius: 8px; }
+  .file-item { display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; overflow: hidden; flex-shrink: 0; }
+  .file-item-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; min-width: 0; }
+  .file-item-name { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .file-item-name span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .file-item-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .file-item .progress-bar-container { width: 100%; height: 4px; background: var(--line); display: none; }
+  .file-item .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.12s linear; }
+
+  #messageBox {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    background: var(--surface-raised); border: 1px solid var(--line); padding: 10px 20px;
+    border-radius: 30px; font-size: 13.5px; z-index: 9999; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+  }
+  #messageBox.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+</style>
+</head>
+<body>
+
+  <div id="messageBox"><i class="ph ph-info" style="color:var(--gold);"></i><span id="messageText"></span></div>
+  <div class="brand" onclick="window.location.reload()" title="Return to Home"><span class="dot"></span><span>Same Reel</span></div>
+
+  <div class="card" id="landing">
+    <div class="perf top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="perf bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="headline">Press play at the exact same moment, from anywhere.</div>
+    <div class="sub">Serverless peer-to-peer watch parties for your local movies. Includes live PiP video calling, vocal-band noise suppression &amp; smart ducking, P2P shared folders, synced subtitles, laser pointer, and reactions.</div>
+    <div class="choice-row">
+      <button class="primary" onclick="showHostFlow()"><i class="ph ph-video-camera"></i> Start a party</button>
+      <button onclick="showGuestFlow()"><i class="ph ph-sign-in"></i> Join a party</button>
+    </div>
+    <div style="margin-top:28px; padding-top:18px; border-top:1px dashed var(--line); color:var(--text-dim); font-size:12px;">
+      <strong style="color:var(--text); display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+        <i class="ph ph-keyboard"></i> VLC-Style Shortcuts &amp; Interactive Tools
+      </strong>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; line-height:1.5;">
+        <div><strong>Space / Click:</strong> Play / Pause</div>
+        <div><strong>Left / Right:</strong> Seek &plusmn;10s</div>
+        <div><strong>Up / Down:</strong> Volume &plusmn;10%</div>
+        <div><strong>M:</strong> Mute / Unmute</div>
+        <div><strong>F / Dbl-Click:</strong> Fullscreen</div>
+        <div><strong>C:</strong> Toggle Subtitles</div>
+        <div><strong>[ / ]:</strong> Speed Down / Up</div>
+        <div><strong>Shift + Move:</strong> Laser Pointer</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="hostFlow" style="display:none;">
+    <button class="back-link" onclick="backToLanding()"><i class="ph ph-arrow-left"></i> Back</button>
+    <h2 style="font-size:22px; margin-bottom:20px;">Start a party</h2>
+    <div id="hostLoading" style="display:none; color:var(--text-dim); margin-bottom:15px; font-size:14px;">
+      <i class="ph ph-spinner ph-spin"></i> Requesting camera &amp; microphone and generating invite code…
+    </div>
+    <div id="hostSteps" style="display:none;">
+      <div class="step-label"><span class="n">1</span>Send this invite code to the person you're watching with</div>
+      <textarea id="hostCodeOut" readonly placeholder="Generating your invite code…"></textarea>
+      <div class="row-actions">
+        <button class="small" onclick="copyField('hostCodeOut')"><i class="ph ph-copy"></i> Copy code</button>
+        <span class="hint">Send via WhatsApp, Discord, iMessage — it's plain text.</span>
+      </div>
+      <div class="divider"></div>
+      <div class="step-label"><span class="n">2</span>Paste the reply code they send back</div>
+      <textarea id="hostReplyIn" placeholder="Paste their reply code here"></textarea>
+      <div class="row-actions">
+        <button class="primary" id="hostConnectBtn" onclick="hostFinishConnect()" disabled><i class="ph ph-plugs-connected"></i> Connect</button>
+        <span class="status-pill" id="hostStatusPill"><span class="dot"></span>Waiting</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="guestFlow" style="display:none;">
+    <button class="back-link" onclick="backToLanding()"><i class="ph ph-arrow-left"></i> Back</button>
+    <h2 style="font-size:22px; margin-bottom:20px;">Join a party</h2>
+    <div class="step-label"><span class="n">1</span>Paste the invite code your friend sent you</div>
+    <textarea id="guestCodeIn" placeholder="Paste their invite code here"></textarea>
+    <div class="row-actions">
+      <button class="primary" onclick="joinWithCode()"><i class="ph ph-magic-wand"></i> Generate reply code</button>
+    </div>
+    <div id="guestLoading" style="display:none; color:var(--text-dim); margin:20px 0; font-size:14px;">
+      <i class="ph ph-spinner ph-spin"></i> Requesting camera &amp; microphone and building reply…
+    </div>
+    <div id="guestStep2" style="display:none;">
+      <div class="divider"></div>
+      <div class="step-label"><span class="n">2</span>Send this reply code back to the host</div>
+      <textarea id="guestCodeOut" readonly placeholder="Your reply code will appear here"></textarea>
+      <div class="row-actions">
+        <button class="small primary" onclick="copyField('guestCodeOut')" id="guestCopyBtn"><i class="ph ph-copy"></i> Copy reply code</button>
+        <span class="status-pill" id="guestStatusPill"><span class="dot"></span>Waiting for host to connect</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage" style="display:none;">
+    <div class="player-col">
+      <div class="top-bar">
+        <span class="status-pill connected" id="connectionStatus"><span class="dot"></span><span id="connText">Connected P2P</span></span>
+        <div style="display:flex; gap:8px;">
+          <button class="small ghost" onclick="toggleCallPip()" title="Show/Hide Call Box"><i class="ph ph-video-camera"></i> Call Box</button>
+          <button class="small ghost" onclick="location.reload()"><i class="ph ph-sign-out"></i> Leave party</button>
+        </div>
+      </div>
+
+      <div class="video-frame" id="videoContainer">
+        <div id="laserOverlay"></div>
+        <div id="emojiOverlay"></div>
+        <video id="mainVideo" class="main-player" playsinline></video>
+        <div id="osd" class="vlc-osd">Volume 100%</div>
+        <div class="placeholder" id="videoPlaceholder">
+          <i class="ph ph-film-strip" style="font-size:48px; margin-bottom:14px; color:var(--line); display:block;"></i>
+          Select your local movie file below (or download one from P2P Shared Files).
+        </div>
+
+        <div class="player-controls" id="playerControls" onclick="event.stopPropagation()">
+          <div class="seek-row">
+            <div class="seek-bar" id="seekBar" title="Click or drag to seek">
+              <div class="seek-fill" id="seekFill"></div>
+            </div>
+          </div>
+          <div class="controls-bar">
+            <div class="ctrl-group">
+              <button class="ctrl-btn" id="btnPlayPause" onclick="triggerPlayPause()" title="Play / Pause (Space)"><i class="ph ph-play"></i></button>
+              <button class="ctrl-btn" onclick="seekBy(-10)" title="Rewind 10s (Left Arrow)"><i class="ph ph-rewind"></i></button>
+              <button class="ctrl-btn" onclick="seekBy(10)" title="Forward 10s (Right Arrow)"><i class="ph ph-fast-forward"></i></button>
+              <button class="ctrl-btn" id="btnMute" onclick="toggleMute()" title="Mute / Unmute (M)"><i class="ph ph-speaker-high"></i></button>
+              <input type="range" id="volSlider" class="vol-slider" min="0" max="1" step="0.02" value="1" oninput="setVolume(this.value)" title="Volume (Up / Down Arrows)">
+              <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+            </div>
+            <div class="ctrl-group">
+              <select id="speedSelect" class="speed-select" onchange="changePlaybackRate(parseFloat(this.value), true)" title="Playback Speed ([ / ])">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+              <button class="ctrl-btn" onclick="toggleCaptions()" title="Toggle Subtitles (C)"><i class="ph ph-closed-captioning"></i></button>
+              <button class="ctrl-btn" id="btnFullscreen" onclick="toggleFullscreen()" title="Fullscreen (F)"><i class="ph ph-corners-out"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mismatch-warning" id="mismatchWarning">
+        <i class="ph ph-warning" style="font-size:18px; flex-shrink:0;"></i>
+        <span>Your file differs in name or size from your friend's copy. Playback will still sync, though different cuts may drift slightly.</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="file-controls">
+          <button class="primary small" onclick="document.getElementById('fileInput').click()"><i class="ph ph-folder-open"></i> Select Movie</button>
+          <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="onLocalFileChosen(event)">
+          <button class="small" onclick="document.getElementById('subInput').click()" title="Load & Sync Subtitles (.srt or .vtt)"><i class="ph ph-subtitles"></i> Load Subs</button>
+          <input type="file" id="subInput" accept=".srt,.vtt" style="display:none;" onchange="onSubtitleChosen(event)">
+          <span class="file-name-pill" id="fileNameLabel">No file selected</span>
+        </div>
+        <span style="font-size:12px; color:var(--text-dim);">Hold <strong>Shift</strong> + move over video for Laser</span>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="panel">
+        <h3><i class="ph ph-faders"></i> Smart Voice Sync</h3>
+        <div class="switch-container">
+          <div class="switch-label">
+            <span>Audio Ducking</span>
+            <span class="switch-desc">Lower movie volume when speaking</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingDucking" checked onchange="appSettings.ducking = this.checked">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="switch-container" style="margin-bottom:0;">
+          <div class="switch-label">
+            <span>Auto-Pause</span>
+            <span class="switch-desc">Pause movie while someone speaks</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingAutoPause" onchange="appSettings.autoPause = this.checked">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="vad-meter-wrap">
+          <div class="vad-meter-row">
+            <span>Vocal Filter (300Hz–3kHz)</span>
+            <span id="vadThresholdLabel">Trigger: 22</span>
+          </div>
+          <div class="vad-bar-track">
+            <div class="vad-bar-fill" id="vadMeterFill"></div>
+            <div class="vad-threshold-marker" id="vadThresholdMarker"></div>
+          </div>
+          <input type="range" id="vadThresholdSlider" min="8" max="65" value="22" oninput="updateVadThreshold(this.value)" title="Adjust voice detection sensitivity">
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="ph ph-chat-circle-dots"></i> Party Chat</h3>
+        <div class="reaction-bar">
+          <button onclick="sendReaction('😂')" title="Laugh">😂</button>
+          <button onclick="sendReaction('😱')" title="Shock">😱</button>
+          <button onclick="sendReaction('🍿')" title="Popcorn">🍿</button>
+          <button onclick="sendReaction('👏')" title="Clap">👏</button>
+          <button onclick="sendReaction('🤯')" title="Mind Blown">🤯</button>
+          <button onclick="sendReaction('❤️')" title="Love">❤️</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Say something…" onkeydown="if(event.key==='Enter') sendChat();">
+          <button class="small primary" onclick="sendChat()" title="Send"><i class="ph ph-paper-plane-right"></i></button>
+        </div>
+      </div>
+
+      <div class="panel phase2-panel">
+        <h3><i class="ph ph-folder-notch-open"></i> P2P Shared Files</h3>
+        <p style="font-size:11.5px; color:var(--text-dim); line-height:1.45; margin:0 0 10px;">
+          Share local files or a movie folder directly peer-to-peer. Your friend can download files straight from your computer and load them to sync.
+        </p>
+        <div style="display:flex; gap:8px;">
+          <button class="small primary" style="flex:1;" onclick="document.getElementById('shareFilesInput').click()"><i class="ph ph-file-plus"></i> Share Files</button>
+          <button class="small" style="flex:1;" onclick="document.getElementById('shareFolderInput').click()"><i class="ph ph-folder-plus"></i> Share Folder</button>
+          <input type="file" id="shareFilesInput" multiple style="display:none;" onchange="handleShareFiles(event)">
+          <input type="file" id="shareFolderInput" webkitdirectory directory multiple style="display:none;" onchange="handleShareFiles(event)">
+        </div>
+        <div class="folder-list" id="sharedFilesList">
+          <div class="folder-empty">No files shared yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pipContainer" class="pip-container hidden-pip">
+    <div class="pip-header" id="pipHeader">
+      <span><i class="ph ph-video-camera"></i> Live Call</span>
+      <div class="pip-controls">
+        <button id="btnHideRemoteCam" onclick="toggleRemoteCamVisibility()" title="Hide / Unhide Friend's Camera"><i class="ph ph-eye"></i></button>
+        <button onclick="cyclePipRatio()" title="Change Video Ratio (16:9 / 1:1 / 4:3)"><i class="ph ph-aspect-ratio"></i></button>
+        <button onclick="togglePipSize()" title="Toggle Compact / Large Call Box"><i class="ph ph-arrows-out-simple"></i></button>
+        <button onclick="snapPipCorner()" title="Move to Next Screen Corner"><i class="ph ph-corners-in"></i></button>
+        <button onclick="togglePipMinimize()" id="pipMinBtn" title="Minimize / Expand"><i class="ph ph-caret-down"></i></button>
+      </div>
+    </div>
+    <div class="pip-grid" id="pipGrid">
+      <div class="pip-video-wrap" id="wrap-local">
+        <video id="localVideo" autoplay muted playsinline></video>
+        <div class="placeholder-cam" id="localCamOff" style="display:none;"><i class="ph ph-user"></i><small>Cam Off</small></div>
+        <div class="name-tag">You</div>
+      </div>
+      <div class="pip-video-wrap" id="wrap-remote">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div class="placeholder-cam" id="remoteCamOff"><i class="ph ph-user"></i><small id="remoteCamLabel">Waiting…</small></div>
+        <div class="name-tag">Friend</div>
+      </div>
+    </div>
+    <div class="call-actions">
+      <button id="btnMic" onclick="toggleMic()" title="Toggle Microphone"><i class="ph ph-microphone"></i></button>
+      <button id="btnCam" onclick="toggleCam()" title="Toggle Camera"><i class="ph ph-camera"></i></button>
+    </div>
+  </div>
+
+<script>
+  const AppState = {
+    localStream: null, myFile: null, theirFileInfo: null, localFileUrl: null, subtitleUrl: null,
+    applyingRemoteSync: false, activeSpeakers: new Set(), isLocalSpeaking: false,
+    isDuckingApplied: false, wasPlayingBeforeDuck: false, preDuckingVolume: 1.0,
+    audioContext: null, vadThreshold: 22, localSharedFiles: [], remoteSharedFiles: [],
+    incomingFile: null, incomingChunks: [], incomingBytesReceived: 0, isSendingFile: false,
+    remoteCamHidden: false, remoteHasTrack: false, pipRatioIdx: 0, pipCornerIdx: 0
+  };
+  const appSettings = { ducking: true, autoPause: false };
+  const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+  let pc = null, dataChannel = null;
+  const CHUNK_SIZE = 16384;
+
+  let msgTimer = null;
+  function showMessage(msg) {
+    const box = document.getElementById('messageBox');
+    document.getElementById('messageText').textContent = msg;
+    box.classList.add('show');
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => box.classList.remove('show'), 3200);
+  }
+  function hideAll() { ['landing', 'hostFlow', 'guestFlow', 'stage'].forEach(id => { document.getElementById(id).style.display = 'none'; }); }
+  function showHostFlow() { hideAll(); document.getElementById('hostFlow').style.display = 'block'; startHost(); }
+  function showGuestFlow() { hideAll(); document.getElementById('guestFlow').style.display = 'block'; }
+  function backToLanding() {
+    hideAll(); document.getElementById('landing').style.display = 'block';
+    if (pc) { pc.close(); pc = null; }
+    if (AppState.localStream) { AppState.localStream.getTracks().forEach(t => t.stop()); AppState.localStream = null; }
+    document.getElementById('hostSteps').style.display = 'none';
+    document.getElementById('guestStep2').style.display = 'none';
+  }
+  function copyField(id) {
+    const field = document.getElementById(id);
+    field.focus(); field.select(); field.setSelectionRange(0, 999999);
+    try { if (document.execCommand('copy')) { showMessage('Code copied to clipboard!'); return; } } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(field.value).then(() => showMessage('Code copied to clipboard!')).catch(() => showMessage('Press Ctrl+C / Cmd+C to copy.'));
+    } else { showMessage('Press Ctrl+C / Cmd+C to copy.'); }
+  }
+  function encode(desc) { return btoa(unescape(encodeURIComponent(JSON.stringify(desc)))); }
+  function decode(text) { return JSON.parse(decodeURIComponent(escape(atob(text.trim())))); }
+  function waitForIceGatheringComplete(peer) {
+    return new Promise(resolve => {
+      if (peer.iceGatheringState === 'complete') { resolve(); return; }
+      const timeout = setTimeout(resolve, 6000);
+      const check = () => { if (peer.iceGatheringState === 'complete') { clearTimeout(timeout); peer.removeEventListener('icegatheringstatechange', check); resolve(); } };
+      peer.addEventListener('icegatheringstatechange', check);
+    });
+  }
+  async function requestMedia() {
+    if (AppState.localStream) return AppState.localStream;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      AppState.localStream = stream;
+      document.getElementById('localVideo').srcObject = stream;
+      document.getElementById('localCamOff').style.display = 'none';
+      setupVoiceActivityDetection(stream);
+      return stream;
+    } catch (err) {
+      document.getElementById('localCamOff').style.display = 'flex';
+      showMessage('Camera/Mic unavailable. Continuing in watch-only mode.');
+      return null;
+    }
+  }
+  function updateVadThreshold(val) {
+    AppState.vadThreshold = Number(val);
+    document.getElementById('vadThresholdLabel').textContent = `Trigger: ${val}`;
+    document.getElementById('vadThresholdMarker').style.left = Math.min(100, Math.round((val / 80) * 100)) + '%';
+  }
+  function setupVoiceActivityDetection(stream) {
+    if (stream.getAudioTracks().length === 0) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      AppState.audioContext = audioCtx;
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.25;
+      source.connect(analyser);
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      const meterFill = document.getElementById('vadMeterFill');
+      let silenceTimer = null;
+      function checkAudio() {
+        const audioTrack = stream.getAudioTracks()[0];
+        if (!audioTrack || !audioTrack.enabled) {
+          if (meterFill) meterFill.style.width = '0%';
+          if (AppState.isLocalSpeaking) { clearTimeout(silenceTimer); AppState.isLocalSpeaking = false; handleSpeakerChange('local', false); sendData({ type: 'speech', state: false }); }
+          requestAnimationFrame(checkAudio); return;
+        }
+        analyser.getByteFrequencyData(dataArray);
+        const minBin = 3, maxBin = 32;
+        let sum = 0;
+        for (let i = minBin; i <= maxBin; i++) sum += dataArray[i];
+        const avg = sum / (maxBin - minBin + 1);
+        if (meterFill) {
+          meterFill.style.width = Math.min(100, Math.round((avg / 80) * 100)) + '%';
+          meterFill.style.backgroundColor = avg > AppState.vadThreshold ? 'var(--gold)' : 'var(--green)';
+        }
+        if (avg > AppState.vadThreshold) {
+          if (!AppState.isLocalSpeaking) { AppState.isLocalSpeaking = true; handleSpeakerChange('local', true); sendData({ type: 'speech', state: true }); }
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(() => { AppState.isLocalSpeaking = false; handleSpeakerChange('local', false); sendData({ type: 'speech', state: false }); }, 1400);
+        }
+        requestAnimationFrame(checkAudio);
+      }
+      checkAudio();
+    } catch (e) {}
+  }
+  function handleSpeakerChange(source, isSpeaking) {
+    const wasSpeaking = AppState.activeSpeakers.size > 0;
+    if (isSpeaking) AppState.activeSpeakers.add(source); else AppState.activeSpeakers.delete(source);
+    const wrapEl = document.getElementById(source === 'local' ? 'wrap-local' : 'wrap-remote');
+    if (wrapEl) wrapEl.classList.toggle('speaking-border', isSpeaking);
+    const isSpeakingNow = AppState.activeSpeakers.size > 0;
+    if (isSpeakingNow && !wasSpeaking) applyDucking();
+    else if (!isSpeakingNow && wasSpeaking) removeDucking();
+  }
+  function applyDucking() {
+    if (AppState.isDuckingApplied || !mainVideo.src) return;
+    AppState.isDuckingApplied = true;
+    if (appSettings.ducking) { AppState.preDuckingVolume = mainVideo.volume; mainVideo.volume = Math.min(mainVideo.volume, 0.15); showOSD('Volume Ducked'); }
+    if (appSettings.autoPause && !mainVideo.paused) { AppState.wasPlayingBeforeDuck = true; mainVideo.pause(); showOSD('Auto-Paused for Voice'); }
+  }
+  function removeDucking() {
+    if (!AppState.isDuckingApplied) return;
+    AppState.isDuckingApplied = false;
+    if (appSettings.ducking) { mainVideo.volume = AppState.preDuckingVolume; document.getElementById('volSlider').value = mainVideo.volume; }
+    if (appSettings.autoPause && AppState.wasPlayingBeforeDuck) { AppState.wasPlayingBeforeDuck = false; mainVideo.play().catch(() => {}); showOSD('Resuming Playback'); }
+  }
+  async function startHost() {
+    document.getElementById('hostLoading').style.display = 'block';
+    document.getElementById('hostSteps').style.display = 'none';
+    const stream = await requestMedia();
+    pc = new RTCPeerConnection(rtcConfig);
+    if (stream) stream.getTracks().forEach(track => pc.addTrack(track, stream));
+    dataChannel = pc.createDataChannel('sync', { negotiated: true, id: 0 });
+    setupChannel(dataChannel); setupTrackListener();
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await waitForIceGatheringComplete(pc);
+    document.getElementById('hostLoading').style.display = 'none';
+    document.getElementById('hostSteps').style.display = 'block';
+    document.getElementById('hostCodeOut').value = encode(pc.localDescription);
+  }
+  document.getElementById('hostReplyIn').addEventListener('input', e => { document.getElementById('hostConnectBtn').disabled = e.target.value.trim().length === 0; });
+  async function hostFinishConnect() {
+    try { await pc.setRemoteDescription(decode(document.getElementById('hostReplyIn').value)); document.getElementById('hostStatusPill').innerHTML = '<span class="dot"></span>Connecting…'; }
+    catch (err) { showMessage('Invalid reply code. Make sure you copied the full text.'); }
+  }
+  async function joinWithCode() {
+    let offer;
+    try { offer = decode(document.getElementById('guestCodeIn').value); } catch (err) { showMessage('Invalid invite code. Please paste the full code.'); return; }
+    document.getElementById('guestLoading').style.display = 'block';
+    const stream = await requestMedia();
+    pc = new RTCPeerConnection(rtcConfig);
+    if (stream) stream.getTracks().forEach(track => pc.addTrack(track, stream));
+    dataChannel = pc.createDataChannel('sync', { negotiated: true, id: 0 });
+    setupChannel(dataChannel); setupTrackListener();
+    await pc.setRemoteDescription(offer);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await waitForIceGatheringComplete(pc);
+    document.getElementById('guestLoading').style.display = 'none';
+    document.getElementById('guestStep2').style.display = 'block';
+    document.getElementById('guestCodeOut').value = encode(pc.localDescription);
+    document.getElementById('guestStatusPill').innerHTML = '<span class="dot"></span>Waiting for host…';
+  }
+  function setupTrackListener() {
+    pc.ontrack = (event) => {
+      AppState.remoteHasTrack = true;
+      const remoteVideo = document.getElementById('remoteVideo');
+      if (remoteVideo.srcObject !== event.streams[0]) remoteVideo.srcObject = event.streams[0];
+      updateRemoteCamUI();
+    };
+  }
+  function setupChannel(ch) {
+    ch.binaryType = 'arraybuffer';
+    ch.bufferedAmountLowThreshold = 262144;
+    ch.onopen = () => enterStage();
+    ch.onclose = () => { document.getElementById('connectionStatus').classList.remove('connected'); document.getElementById('connText').textContent = 'Disconnected'; showMessage('Connection closed by peer.'); addSystemChat('Connection closed.'); };
+    ch.onmessage = (e) => {
+      if (typeof e.data === 'string') { try { handleRemoteMessage(JSON.parse(e.data)); } catch (err) {} }
+      else if (e.data instanceof ArrayBuffer) { handleIncomingFileChunk(e.data); }
+    };
+  }
+  function sendData(obj) { if (dataChannel && dataChannel.readyState === 'open') dataChannel.send(JSON.stringify(obj)); }
+  function enterStage() {
+    hideAll();
+    if (AppState.audioContext && AppState.audioContext.state === 'suspended') AppState.audioContext.resume().catch(() => {});
+    document.getElementById('stage').style.display = 'flex';
+    document.getElementById('pipContainer').classList.remove('hidden-pip');
+    updateVadThreshold(AppState.vadThreshold);
+    addSystemChat('Connected peer-to-peer! Choose a movie or share files below.');
+  }
+  document.addEventListener('click', () => { if (AppState.audioContext && AppState.audioContext.state === 'suspended') AppState.audioContext.resume().catch(() => {}); }, { passive: true });
+
+  const mainVideo = document.getElementById('mainVideo'), videoContainer = document.getElementById('videoContainer'), osdEl = document.getElementById('osd');
+  const seekBar = document.getElementById('seekBar'), seekFill = document.getElementById('seekFill'), timeDisplay = document.getElementById('timeDisplay');
+  const btnPlayPause = document.getElementById('btnPlayPause'), btnMute = document.getElementById('btnMute'), volSlider = document.getElementById('volSlider');
+  let osdTimer = null, controlsHideTimer = null;
+
+  function showOSD(text) { osdEl.textContent = text; osdEl.classList.add('show'); clearTimeout(osdTimer); osdTimer = setTimeout(() => osdEl.classList.remove('show'), 1400); }
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '00:00';
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60), pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+  function updateControlsUI() {
+    const dur = mainVideo.duration || 0, cur = mainVideo.currentTime || 0;
+    seekFill.style.width = dur > 0 ? `${(cur / dur) * 100}%` : '0%';
+    timeDisplay.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+    btnPlayPause.innerHTML = mainVideo.paused ? '<i class="ph ph-play"></i>' : '<i class="ph ph-pause"></i>';
+    btnMute.innerHTML = (mainVideo.muted || mainVideo.volume === 0) ? '<i class="ph ph-speaker-slash"></i>' : '<i class="ph ph-speaker-high"></i>';
+  }
+  function revealControls() {
+    videoContainer.classList.remove('controls-hidden');
+    clearTimeout(controlsHideTimer);
+    if (!mainVideo.paused && mainVideo.src) controlsHideTimer = setTimeout(() => videoContainer.classList.add('controls-hidden'), 2600);
+  }
+  videoContainer.addEventListener('mousemove', revealControls);
+  videoContainer.addEventListener('touchstart', revealControls, { passive: true });
+  videoContainer.addEventListener('mouseleave', () => { if (!mainVideo.paused && mainVideo.src) videoContainer.classList.add('controls-hidden'); });
+
+  let clickTimeout = null;
+  mainVideo.addEventListener('click', () => { if (!mainVideo.src) return; clearTimeout(clickTimeout); clickTimeout = setTimeout(() => triggerPlayPause(), 170); });
+  mainVideo.addEventListener('dblclick', () => { clearTimeout(clickTimeout); toggleFullscreen(); });
+
+  let isScrubbing = false;
+  function scrubToEvent(e) {
+    if (!mainVideo.duration) return;
+    const rect = seekBar.getBoundingClientRect(), clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    mainVideo.currentTime = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * mainVideo.duration;
+    updateControlsUI();
+  }
+  seekBar.addEventListener('mousedown', (e) => { isScrubbing = true; scrubToEvent(e); });
+  seekBar.addEventListener('touchstart', (e) => { isScrubbing = true; scrubToEvent(e); }, { passive: true });
+  document.addEventListener('mousemove', (e) => { if (isScrubbing) scrubToEvent(e); });
+  document.addEventListener('touchmove', (e) => { if (isScrubbing) scrubToEvent(e); }, { passive: true });
+  document.addEventListener('mouseup', () => { isScrubbing = false; });
+  document.addEventListener('touchend', () => { isScrubbing = false; });
+
+  function triggerPlayPause() {
+    if (!mainVideo.src) return;
+    if (mainVideo.paused) { mainVideo.play().catch(() => {}); showOSD('Play'); } else { mainVideo.pause(); showOSD('Pause'); }
+    revealControls();
+  }
+  function seekBy(seconds) {
+    if (!mainVideo.src) return;
+    mainVideo.currentTime = Math.max(0, Math.min(mainVideo.duration || 0, mainVideo.currentTime + seconds));
+    showOSD(seconds > 0 ? `+${seconds}s` : `${seconds}s`); revealControls();
+  }
+  function setVolume(val) {
+    const v = Math.max(0, Math.min(1, parseFloat(val)));
+    mainVideo.volume = v; mainVideo.muted = (v === 0); AppState.preDuckingVolume = v; volSlider.value = v;
+    updateControlsUI(); showOSD(`Volume ${Math.round(v * 100)}%`);
+  }
+  function toggleMute() { mainVideo.muted = !mainVideo.muted; updateControlsUI(); showOSD(mainVideo.muted ? 'Muted' : `Volume ${Math.round(mainVideo.volume * 100)}%`); }
+  function changePlaybackRate(rate, broadcast) {
+    mainVideo.playbackRate = rate; document.getElementById('speedSelect').value = String(rate); showOSD(`Speed ${rate}x`);
+    if (broadcast && !AppState.applyingRemoteSync) sendData({ type: 'rate', rate });
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) videoContainer.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  }
+  document.addEventListener('fullscreenchange', () => {
+    document.getElementById('btnFullscreen').innerHTML = document.fullscreenElement ? '<i class="ph ph-corners-in"></i>' : '<i class="ph ph-corners-out"></i>';
+  });
+  function toggleCaptions() {
+    if (mainVideo.textTracks.length > 0) {
+      const mode = mainVideo.textTracks[0].mode === 'showing' ? 'hidden' : 'showing';
+      mainVideo.textTracks[0].mode = mode; showOSD(`Captions ${mode === 'showing' ? 'On' : 'Off'}`);
+    } else { showOSD('No Subtitles Loaded'); }
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Shift') videoContainer.classList.add('shift-laser');
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || !mainVideo.src) return;
+    switch (e.key.toLowerCase()) {
+      case ' ': case 'k': e.preventDefault(); triggerPlayPause(); break;
+      case 'arrowright': e.preventDefault(); seekBy(10); break;
+      case 'arrowleft': e.preventDefault(); seekBy(-10); break;
+      case 'l': e.preventDefault(); seekBy(5); break;
+      case 'j': e.preventDefault(); seekBy(-5); break;
+      case 'arrowup': e.preventDefault(); setVolume(mainVideo.volume + 0.1); break;
+      case 'arrowdown': e.preventDefault(); setVolume(mainVideo.volume - 0.1); break;
+      case 'm': e.preventDefault(); toggleMute(); break;
+      case 'f': e.preventDefault(); toggleFullscreen(); break;
+      case 'c': e.preventDefault(); toggleCaptions(); break;
+      case '[': { e.preventDefault(); const sp = [0.5, 0.75, 1, 1.25, 1.5, 2], i = sp.indexOf(mainVideo.playbackRate); if (i > 0) changePlaybackRate(sp[i - 1], true); break; }
+      case ']': { e.preventDefault(); const sp = [0.5, 0.75, 1, 1.25, 1.5, 2], i = sp.indexOf(mainVideo.playbackRate); if (i >= 0 && i < sp.length - 1) changePlaybackRate(sp[i + 1], true); break; }
+    }
+  });
+  document.addEventListener('keyup', (e) => { if (e.key === 'Shift') videoContainer.classList.remove('shift-laser'); });
+
+  mainVideo.addEventListener('timeupdate', updateControlsUI);
+  mainVideo.addEventListener('loadedmetadata', updateControlsUI);
+  mainVideo.addEventListener('play', () => { updateControlsUI(); revealControls(); if (!AppState.applyingRemoteSync && !AppState.isDuckingApplied) sendData({ type: 'play', time: mainVideo.currentTime }); });
+  mainVideo.addEventListener('pause', () => { updateControlsUI(); videoContainer.classList.remove('controls-hidden'); if (!AppState.applyingRemoteSync && !AppState.isDuckingApplied) sendData({ type: 'pause', time: mainVideo.currentTime }); });
+  mainVideo.addEventListener('seeked', () => { updateControlsUI(); if (!AppState.applyingRemoteSync) sendData({ type: 'seek', time: mainVideo.currentTime }); });
+  setInterval(() => { if (dataChannel && dataChannel.readyState === 'open' && !mainVideo.paused && !AppState.applyingRemoteSync) sendData({ type: 'sync', time: mainVideo.currentTime }); }, 3000);
+
+  function onLocalFileChosen(event) {
+    const file = event.target.files[0]; if (!file) return;
+    if (AppState.localFileUrl) URL.revokeObjectURL(AppState.localFileUrl);
+    AppState.myFile = file; AppState.localFileUrl = URL.createObjectURL(file);
+    mainVideo.src = AppState.localFileUrl;
+    document.getElementById('videoPlaceholder').style.display = 'none';
+    document.getElementById('fileNameLabel').textContent = file.name;
+    addSystemChat(`Loaded movie: ${file.name}`);
+    sendData({ type: 'file_info', name: file.name, size: file.size });
+    evaluateFileMismatch();
+  }
+  function evaluateFileMismatch() {
+    if (AppState.myFile && AppState.theirFileInfo) {
+      document.getElementById('mismatchWarning').classList.toggle('show', (AppState.myFile.name !== AppState.theirFileInfo.name) || (AppState.myFile.size !== AppState.theirFileInfo.size));
+    }
+  }
+  function onSubtitleChosen(event) {
+    const file = event.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      let text = e.target.result;
+      if (file.name.toLowerCase().endsWith('.srt')) text = srtToVtt(text);
+      applySubtitles(text, file.name);
+      sendData({ type: 'subtitle', name: file.name, text });
+    };
+    reader.readAsText(file);
+  }
+  function srtToVtt(srt) { return 'WEBVTT\n\n' + srt.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2'); }
+  function applySubtitles(vttText, name) {
+    if (AppState.subtitleUrl) URL.revokeObjectURL(AppState.subtitleUrl);
+    AppState.subtitleUrl = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' }));
+    const existing = document.getElementById('subTrack'); if (existing) existing.remove();
+    const track = document.createElement('track');
+    track.id = 'subTrack'; track.kind = 'subtitles'; track.srclang = 'en'; track.label = name; track.src = AppState.subtitleUrl; track.default = true;
+    mainVideo.appendChild(track);
+    setTimeout(() => { if (mainVideo.textTracks.length > 0) mainVideo.textTracks[0].mode = 'showing'; }, 80);
+    addSystemChat(`Subtitles loaded: ${name}`); showOSD('Subtitles On');
+  }
+  const laserOverlay = document.getElementById('laserOverlay');
+  let lastLaserSent = 0;
+  videoContainer.addEventListener('mousemove', (e) => {
+    if (!e.shiftKey) return;
+    const now = performance.now(); if (now - lastLaserSent < 30) return; lastLaserSent = now;
+    const rect = videoContainer.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width, y = (e.clientY - rect.top) / rect.height;
+    drawLaser(x, y, true); sendData({ type: 'laser', x, y });
+  });
+  function drawLaser(x, y, isMe) {
+    const dot = document.createElement('div');
+    dot.className = `laser-dot ${isMe ? 'me' : 'them'}`; dot.style.left = `${x * 100}%`; dot.style.top = `${y * 100}%`;
+    laserOverlay.appendChild(dot); setTimeout(() => dot.remove(), 1100);
+  }
+  function sendReaction(emoji) { triggerReaction(emoji); sendData({ type: 'reaction', emoji }); }
+  function triggerReaction(emoji) {
+    const el = document.createElement('div');
+    el.className = 'emoji-float'; el.textContent = emoji; el.style.left = `${Math.random() * 76 + 12}%`;
+    document.getElementById('emojiOverlay').appendChild(el); setTimeout(() => el.remove(), 2400);
+  }
+  function handleRemoteMessage(msg) {
+    switch (msg.type) {
+      case 'chat': addChat('Friend', msg.text, false); return;
+      case 'speech': handleSpeakerChange('remote', msg.state); return;
+      case 'laser': drawLaser(msg.x, msg.y, false); return;
+      case 'reaction': triggerReaction(msg.emoji); return;
+      case 'subtitle': applySubtitles(msg.text, msg.name); addSystemChat('Friend synced subtitles.'); return;
+      case 'shared_files_list': updateRemoteFilesList(msg.files); return;
+      case 'req_file': sendFileInChunks(msg.name); return;
+      case 'file_transfer_start': AppState.incomingFile = msg; AppState.incomingChunks = []; AppState.incomingBytesReceived = 0; showFileProgressUI(msg.name, 0, false); showOSD('Receiving File…'); return;
+      case 'file_transfer_end': finishFileTransfer(msg.name); return;
+      case 'file_info': AppState.theirFileInfo = msg; addSystemChat(`Friend loaded: ${msg.name}`); evaluateFileMismatch(); return;
+    }
+    if (!AppState.myFile) return;
+    AppState.applyingRemoteSync = true;
+    if (msg.type === 'play') { if (Math.abs(mainVideo.currentTime - msg.time) > 0.5) mainVideo.currentTime = msg.time; mainVideo.play().catch(() => {}); showOSD('Friend Played'); addSystemChat('Friend resumed playback.'); }
+    else if (msg.type === 'pause') { mainVideo.pause(); if (Math.abs(mainVideo.currentTime - msg.time) > 0.5) mainVideo.currentTime = msg.time; showOSD('Friend Paused'); addSystemChat('Friend paused playback.'); }
+    else if (msg.type === 'seek') { mainVideo.currentTime = msg.time; showOSD(`Friend Seeked (${formatTime(msg.time)})`); addSystemChat(`Friend jumped to ${formatTime(msg.time)}.`); }
+    else if (msg.type === 'rate') { changePlaybackRate(msg.rate, false); addSystemChat(`Friend set speed to ${msg.rate}x.`); }
+    else if (msg.type === 'sync') { if (Math.abs(mainVideo.currentTime - msg.time) > 1.0) mainVideo.currentTime = msg.time; }
+    setTimeout(() => { AppState.applyingRemoteSync = false; }, 320);
+  }
+  function fileKey(name) { let h = 0; for (let i = 0; i < name.length; i++) { h = ((h << 5) - h) + name.charCodeAt(i); h |= 0; } return 'f_' + Math.abs(h); }
+  function formatBytes(b) { if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'; if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB'; return (b / 1073741824).toFixed(2) + ' GB'; }
+  function handleShareFiles(e) {
+    const files = Array.from(e.target.files); if (!files.length) return;
+    let added = 0;
+    files.forEach(f => { if (!AppState.localSharedFiles.find(ext => ext.name === f.name && ext.size === f.size)) { AppState.localSharedFiles.push(f); added++; } });
+    renderSharedFilesUI();
+    sendData({ type: 'shared_files_list', files: AppState.localSharedFiles.map(f => ({ name: f.name, size: f.size })) });
+    if (added > 0) addSystemChat(`You shared ${added} file(s).`);
+    e.target.value = '';
+  }
+  function updateRemoteFilesList(filesMeta) {
+    let n = 0;
+    filesMeta.forEach(f => { if (!AppState.remoteSharedFiles.find(ext => ext.name === f.name && ext.size === f.size)) { AppState.remoteSharedFiles.push(f); n++; } });
+    renderSharedFilesUI();
+    if (n > 0) { addSystemChat(`Friend shared ${n} new file(s).`); showOSD(`+${n} Shared File(s)`); }
+  }
+  function renderSharedFilesUI() {
+    const list = document.getElementById('sharedFilesList'); list.innerHTML = '';
+    if (!AppState.localSharedFiles.length && !AppState.remoteSharedFiles.length) { list.innerHTML = '<div class="folder-empty">No files shared yet.</div>'; return; }
+    AppState.localSharedFiles.forEach(f => list.appendChild(createFileItemElement(f.name, formatBytes(f.size), 'local')));
+    AppState.remoteSharedFiles.forEach(f => list.appendChild(createFileItemElement(f.name, formatBytes(f.size), 'remote')));
+  }
+  function createFileItemElement(name, sizeStr, type) {
+    const div = document.createElement('div'); div.className = 'file-item';
+    const key = fileKey(name), icon = /\.(mp4|mkv|webm|avi|mov|m4v)$/i.test(name) ? 'ph-film-strip' : 'ph-file';
+    const header = document.createElement('div'); header.className = 'file-item-header';
+    const nameWrap = document.createElement('div'); nameWrap.className = 'file-item-name'; nameWrap.title = name;
+    nameWrap.innerHTML = `<i class="ph ${icon}" style="font-size:16px; flex-shrink:0; color:var(--gold);"></i>`;
+    const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameWrap.appendChild(nameSpan);
+    const metaWrap = document.createElement('div'); metaWrap.className = 'file-item-meta';
+    const sizeSpan = document.createElement('span'); sizeSpan.style.cssText = 'font-size:11px; color:var(--text-dim);'; sizeSpan.textContent = sizeStr; metaWrap.appendChild(sizeSpan);
+    if (type === 'local') { const tag = document.createElement('span'); tag.style.cssText = 'font-size:11px; color:var(--text-dim);'; tag.textContent = '(You)'; metaWrap.appendChild(tag); }
+    else { const btn = document.createElement('button'); btn.className = 'small ghost icon-only'; btn.title = 'Download directly via WebRTC'; btn.innerHTML = '<i class="ph ph-download-simple"></i>'; btn.addEventListener('click', () => requestFileDownload(name)); metaWrap.appendChild(btn); }
+    header.appendChild(nameWrap); header.appendChild(metaWrap);
+    const progWrap = document.createElement('div'); progWrap.className = 'progress-bar-container'; progWrap.id = `prog-wrap-${key}`;
+    const progBar = document.createElement('div'); progBar.className = 'progress-bar'; progBar.id = `prog-bar-${key}`; progWrap.appendChild(progBar);
+    div.appendChild(header); div.appendChild(progWrap); return div;
+  }
+  function showFileProgressUI(name, pct, done) {
+    const key = fileKey(name), wrap = document.getElementById(`prog-wrap-${key}`), bar = document.getElementById(`prog-bar-${key}`);
+    if (wrap) wrap.style.display = 'block';
+    if (bar) { bar.style.width = `${Math.min(100, pct)}%`; bar.style.backgroundColor = done ? 'var(--green)' : 'var(--gold)'; }
+  }
+  function requestFileDownload(name) { if (AppState.incomingFile) { showMessage('Please wait for the current download to finish.'); return; } sendData({ type: 'req_file', name }); showMessage(`Requesting "${name}"…`); }
+  function waitForBufferDrain(ch) { return new Promise(r => { if (ch.bufferedAmount <= ch.bufferedAmountLowThreshold) { r(); return; } const onLow = () => { ch.removeEventListener('bufferedamountlow', onLow); r(); }; ch.addEventListener('bufferedamountlow', onLow); }); }
+  async function sendFileInChunks(name) {
+    if (AppState.isSendingFile) return;
+    const file = AppState.localSharedFiles.find(f => f.name === name);
+    if (!file || !dataChannel || dataChannel.readyState !== 'open') return;
+    AppState.isSendingFile = true;
+    sendData({ type: 'file_transfer_start', name: file.name, size: file.size });
+    showFileProgressUI(file.name, 0, false);
+    try {
+      let offset = 0, lastUi = 0;
+      while (offset < file.size) {
+        if (!dataChannel || dataChannel.readyState !== 'open') break;
+        if (dataChannel.bufferedAmount > 1048576) await waitForBufferDrain(dataChannel);
+        const buf = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+        dataChannel.send(buf); offset += buf.byteLength;
+        const now = performance.now();
+        if (now - lastUi > 120 || offset >= file.size) { lastUi = now; showFileProgressUI(file.name, Math.floor((offset / file.size) * 100), false); }
+      }
+      await waitForBufferDrain(dataChannel);
+      sendData({ type: 'file_transfer_end', name: file.name });
+      showFileProgressUI(file.name, 100, true); showMessage(`Finished sending "${file.name}"!`);
+    } catch (err) { showMessage('File transfer interrupted.'); }
+    finally { AppState.isSendingFile = false; }
+  }
+  let lastRecvUi = 0;
+  function handleIncomingFileChunk(ab) {
+    if (!AppState.incomingFile) return;
+    AppState.incomingChunks.push(ab); AppState.incomingBytesReceived += ab.byteLength;
+    const now = performance.now();
+    if (now - lastRecvUi > 120) { lastRecvUi = now; showFileProgressUI(AppState.incomingFile.name, Math.floor((AppState.incomingBytesReceived / AppState.incomingFile.size) * 100), false); }
+  }
+  function finishFileTransfer(name) {
+    if (!AppState.incomingFile || AppState.incomingFile.name !== name) return;
+    showFileProgressUI(name, 100, true); showMessage(`Download complete: ${name}`); addSystemChat(`Downloaded "${name}". Select it to sync play!`);
+    const url = URL.createObjectURL(new Blob(AppState.incomingChunks)), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    AppState.incomingFile = null; AppState.incomingChunks = []; AppState.incomingBytesReceived = 0;
+  }
+  function addChat(who, text, isMe) {
+    const log = document.getElementById('chatLog'), el = document.createElement('div');
+    el.className = 'chat-msg' + (isMe ? ' me' : '');
+    const w = document.createElement('span'); w.className = 'who'; w.textContent = who;
+    el.appendChild(w); el.appendChild(document.createTextNode(text));
+    log.appendChild(el); log.scrollTop = log.scrollHeight;
+  }
+  function addSystemChat(text) { const log = document.getElementById('chatLog'), el = document.createElement('div'); el.className = 'chat-msg system'; el.textContent = text; log.appendChild(el); log.scrollTop = log.scrollHeight; }
+  function sendChat() { const inp = document.getElementById('chatInput'), t = inp.value.trim(); if (!t) return; sendData({ type: 'chat', text: t }); addChat('You', t, true); inp.value = ''; }
+  function toggleMic() {
+    if (!AppState.localStream) return showMessage('No microphone connected.');
+    const t = AppState.localStream.getAudioTracks()[0]; if (!t) return;
+    t.enabled = !t.enabled; const b = document.getElementById('btnMic'); b.classList.toggle('off', !t.enabled);
+    b.innerHTML = t.enabled ? '<i class="ph ph-microphone"></i>' : '<i class="ph ph-microphone-slash"></i>';
+    showMessage(t.enabled ? 'Microphone On' : 'Microphone Off');
+  }
+  function toggleCam() {
+    if (!AppState.localStream) return showMessage('No camera connected.');
+    const t = AppState.localStream.getVideoTracks()[0]; if (!t) return;
+    t.enabled = !t.enabled; const b = document.getElementById('btnCam'); b.classList.toggle('off', !t.enabled);
+    b.innerHTML = t.enabled ? '<i class="ph ph-camera"></i>' : '<i class="ph ph-camera-slash"></i>';
+    document.getElementById('localCamOff').style.display = t.enabled ? 'none' : 'flex';
+    showMessage(t.enabled ? 'Camera On' : 'Camera Off');
+  }
+  function toggleRemoteCamVisibility() { AppState.remoteCamHidden = !AppState.remoteCamHidden; updateRemoteCamUI(); showMessage(AppState.remoteCamHidden ? "Friend's camera hidden (audio still on)" : "Friend's camera visible"); }
+  function updateRemoteCamUI() {
+    const rv = document.getElementById('remoteVideo'), co = document.getElementById('remoteCamOff'), lbl = document.getElementById('remoteCamLabel'), b = document.getElementById('btnHideRemoteCam');
+    if (AppState.remoteCamHidden) { rv.style.opacity = '0'; co.style.display = 'flex'; lbl.textContent = 'Hidden'; b.innerHTML = '<i class="ph ph-eye-slash"></i>'; b.classList.add('active-toggle'); }
+    else { rv.style.opacity = '1'; co.style.display = AppState.remoteHasTrack ? 'none' : 'flex'; lbl.textContent = 'Waiting…'; b.innerHTML = '<i class="ph ph-eye"></i>'; b.classList.remove('active-toggle'); }
+  }
+  const pipContainer = document.getElementById('pipContainer'), pipHeader = document.getElementById('pipHeader');
+  let isDragging = false, dragOffsetX = 0, dragOffsetY = 0;
+  pipHeader.addEventListener('mousedown', startDrag); pipHeader.addEventListener('touchstart', startDrag, { passive: false });
+  function startDrag(e) {
+    if (e.target.closest('button')) return; e.preventDefault(); isDragging = true;
+    const pt = e.type.includes('mouse') ? e : e.touches[0], rect = pipContainer.getBoundingClientRect();
+    dragOffsetX = pt.clientX - rect.left; dragOffsetY = pt.clientY - rect.top;
+    document.addEventListener('mousemove', drag); document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('mouseup', stopDrag); document.addEventListener('touchend', stopDrag);
+  }
+  function drag(e) {
+    if (!isDragging) return; e.preventDefault();
+    const pt = e.type.includes('mouse') ? e : e.touches[0];
+    pipContainer.style.left = Math.max(0, Math.min(pt.clientX - dragOffsetX, window.innerWidth - pipContainer.offsetWidth)) + 'px';
+    pipContainer.style.top = Math.max(0, Math.min(pt.clientY - dragOffsetY, window.innerHeight - pipContainer.offsetHeight)) + 'px';
+    pipContainer.style.bottom = 'auto'; pipContainer.style.right = 'auto';
+  }
+  function stopDrag() { isDragging = false; document.removeEventListener('mousemove', drag); document.removeEventListener('touchmove', drag); document.removeEventListener('mouseup', stopDrag); document.removeEventListener('touchend', stopDrag); }
+  function togglePipMinimize() { pipContainer.classList.toggle('minimized'); document.getElementById('pipMinBtn').innerHTML = pipContainer.classList.contains('minimized') ? '<i class="ph ph-caret-up"></i>' : '<i class="ph ph-caret-down"></i>'; }
+  function toggleCallPip() { pipContainer.classList.toggle('hidden-pip'); }
+  function togglePipSize() { pipContainer.classList.toggle('pip-large'); }
+  function cyclePipRatio() {
+    const g = document.getElementById('pipGrid'); g.classList.remove('ratio-square', 'ratio-classic');
+    AppState.pipRatioIdx = (AppState.pipRatioIdx + 1) % 3;
+    if (AppState.pipRatioIdx === 1) { g.classList.add('ratio-square'); showMessage('Call Ratio: 1:1'); }
+    else if (AppState.pipRatioIdx === 2) { g.classList.add('ratio-classic'); showMessage('Call Ratio: 4:3'); }
+    else showMessage('Call Ratio: 16:9');
+  }
+  function snapPipCorner() {
+    AppState.pipCornerIdx = (AppState.pipCornerIdx + 1) % 4;
+    pipContainer.style.top = pipContainer.style.right = pipContainer.style.bottom = pipContainer.style.left = 'auto';
+    const m = '24px';
+    if (AppState.pipCornerIdx === 0) { pipContainer.style.bottom = m; pipContainer.style.right = m; }
+    else if (AppState.pipCornerIdx === 1) { pipContainer.style.bottom = m; pipContainer.style.left = m; }
+    else if (AppState.pipCornerIdx === 2) { pipContainer.style.top = m; pipContainer.style.left = m; }
+    else { pipContainer.style.top = m; pipContainer.style.right = m; }
+  }
+</script>
+</body>
+</html>
